@@ -1,0 +1,3 @@
+[submodule "libs/libsl"]
+	path = libs/libsl
+	url = https://github.com/oldbitsnbytes/libsl
