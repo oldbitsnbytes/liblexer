@@ -15,7 +15,7 @@ set(SRC_PREFIX "${PROJECT_NAME}")
 
 set(HEADERS
     ${SRC_PREFIX}/exports.h
-    ${SRC_PREFIX}/components.h
+    #${SRC_PREFIX}/components.h
     ${SRC_PREFIX}/default_tokens_table.h
     ${SRC_PREFIX}/token.h
     ${SRC_PREFIX}/lexer.h
@@ -28,12 +28,12 @@ add_library(${PROJECT_NAME}
     #STATIC
     SHARED
     ${HEADERS}
-    ${SRC_PREFIX}/components.cxx
+    #${SRC_PREFIX}/components.cxx
     ${SRC_PREFIX}/token.cxx
     ${SRC_PREFIX}/lexer.cxx
 )
 
-
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
@@ -87,3 +87,4 @@ add_custom_command(
 )
 
 add_subdirectory(libs/libsl)
+add_subdirectory (playground)

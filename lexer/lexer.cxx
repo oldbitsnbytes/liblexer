@@ -2,8 +2,8 @@
 // Created by bretzelus on 03/11/2026.
 //
 
-#include <sl/lexer/lexer.h>
-#include <sl/logbook/book.h>
+#include <lexer/lexer.h>
+#include <sl/log.h>
 
 namespace sl::lang {
 lexer::config_data::~config_data()
@@ -22,8 +22,8 @@ lexer::config_data & lexer::config() { return data;}
 rem::code lexer::lcc()
 {
     if (data.table == nullptr) {
-        book::error << rem::this_location() << book::eol;
-        book::write << " config data table is null." << book::eol;
+        log::error << rem::this_location() << log::eol;
+        log::write << " config data table is null." << log::eol;
         return rem::NullPtr;
     }
 
@@ -33,7 +33,7 @@ rem::code lexer::lcc()
         if (!_scanner.skip_ws()) break;
         // -----------------------------------------------------
         auto stop = *_scanner;
-        book::write << "scanning at:" << book::eol << _scanner.mark() << book::eol;
+        log::write << "scanning at:" << log::eol << _scanner.mark().first << log::eol;
         // On désactive le scanning des nombres litéraux pour voir s'il est possible de la faire depuis token::scan
         // if (auto [R,N] = _scanner.scan_num_expr(); !!R) {
         //     data.token.t = type::number_t;
@@ -53,8 +53,8 @@ rem::code lexer::lcc()
         // }
         data.token = data.table->scan(_scanner);
         // if (_data.token) {
-        //     book::write << _data.token.infos() << book::eol;
-        //     book::write << _data.token.mark() << book::eol;
+        //     log::write << _data.token.infos() << log::eol;
+        //     log::write << _data.token.mark() << log::eol;
         // }
         // else
 
@@ -72,9 +72,9 @@ rem::code lexer::lcc()
             _scanner.step(data.token.src.length);
         }
         if (stop == *_scanner) {
-            book::error << "no progression..." << book::eol;
-            book::write << "[internal] scanner stopped at:" << *_scanner.location_data << book::eol;
-            book::write << _scanner.mark() << book::eol;
+            log::error << "no progression..." << log::eol;
+            log::write << "[internal] scanner stopped at:" << *_scanner.location_data << log::eol;
+            log::write << _scanner.mark().first << log::eol;
             break;
         }
     }
@@ -94,13 +94,13 @@ token_t::list lexer::dup_tokens() const
 
 rem::code lexer::debug_dump() const
 {
-    book::message << rem::this_location() << book::eol;
-    book::write << "Here the tokens:" << book::eol;
-    book::write << "---------------------------------------------------------------------------------" << book::eol;
+    log::message << rem::this_location() << log::eol;
+    log::write << "Here the tokens:" << log::eol;
+    log::write << "---------------------------------------------------------------------------------" << log::eol;
     for (const auto& token : *data.tokens) {
-        book::write << token.infos() << book::eol;
+        log::write << token.infos() << log::eol;
     }
-    book::write << "---------------------------------------------------------------------------------" << book::eol;
+    log::write << "---------------------------------------------------------------------------------" << log::eol;
     return rem::Ready;
 }
 
@@ -108,16 +108,16 @@ rem::code lexer::debug_dump() const
 
 rem::code lexer::apply_if_factor_expr()
 {
-    book::debug << rem::this_location() << book::eol;
+    log::debug << rem::this_location() << log::eol;
 
     if (data.tokens->empty()) {
-        book::info << color::Yellow << "tokens list " << rem::Empty << book::eol;
+        log::info << color::Yellow << "tokens list " << rem::Empty << log::eol;
         return rem::Rejected;
     }
     if (auto  back_token = data.tokens->back(); back_token.num) {
-        book::info << "numeric literal backtoken: " << back_token.infos() << book::eol;
+        log::info << "numeric literal backtoken: " << back_token.infos() << log::eol;
         if (std::isspace(*back_token.src.end) && back_token.src.end != data.token.src.begin) {
-            book::info << " whitespace after backtoken: " << book::eol <<  back_token.mark() << book::eol;
+            log::info << " whitespace after backtoken: " << log::eol <<  back_token.mark() << log::eol;
             return rem::Rejected;
         }
         token_t id_token = data.token;

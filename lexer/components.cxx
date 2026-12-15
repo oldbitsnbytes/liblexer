@@ -1,4 +1,4 @@
-#include <sl/lexer/components.h>
+#include <lexer/components.h>
 
 #include "token.h"
 

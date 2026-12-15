@@ -2,8 +2,8 @@
 // Created by Serge Lussier on 2026-10-03.
 //
 
-#include <sl/lexer/token.h>
-#include <sl/logbook/book.h>
+#include <lexer/token.h>
+#include <sl/log.h>
 
 namespace sl::lang {
 std::string token_t::mark()
@@ -48,15 +48,15 @@ token_table::~token_table()
 
 rem::code token_table::assign()
 {
-    book::info << rem::this_location() << book::eol;
-    book::write << " Assign default tokens reference table in heap:" << book::eol;
+    log::info << rem::this_location() << log::eol;
+    log::write << " Assign default tokens reference table in heap:" << log::eol;
     tokens_reference_table = new token_t::list();
     *tokens_reference_table ={
 #include <lexer/default_tokens_table.h>
  
     };
-    book::write << "Tokens reference table has " << color::Yellow << (int)tokens_reference_table->size() << color::Reset << " entries." << book::eol;
-    book::write << rem::Done << book::eol;
+    log::write << "Tokens reference table has " << color::Yellow << (int)tokens_reference_table->size() << color::Reset << " entries." << log::eol;
+    log::write << rem::Done << log::eol;
     return rem::Done;
 }
 

@@ -17,9 +17,9 @@
 
 
 #pragma once
-#include <lexer/components.h>
+// #include <lexer/components.h>
 #include <sl/string.h>
-#include <lexer/scanner.h>
+#include <sl/scanner.h>
 namespace sl::lang {
 
 struct token_t {
