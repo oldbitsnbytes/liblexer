@@ -1,4 +1,255 @@
 # liblexer
-Universal lexer library for some standard common keywords and base maths operators and literals pre-parsing for interpreter/compiled languages. 
-Writen in c++.
+
+A small C++23 lexical analysis library that turns source text into a stream of
+typed tokens. It is the lexer foundation for the XIO rewrite, intentionally
+kept separate from parsing, AST construction, and execution.
+
+**Author:** Serge Lussier (oldbitsnbytes)
+
 ---
+
+## Project Scope
+
+`liblexer` is a **lexer library only**:
+
+- **In scope:** source scanning, token definitions, token metadata, source
+  locations, numeric literals, identifiers, keywords/types, operators,
+  punctuation, and virtual/implicit multiplication tokens.
+- **Out of scope:** parser, AST, evaluator, interpreter, and runtime execution.
+  Those belong to a separate XIO-style project that will consume the token
+  stream produced here.
+
+The shared scanner, component types, logging, string utilities, and object
+helpers live in the `libsl` submodule (`libs/libsl`). `liblexer` uses those
+components through `<sl/...>` rather than maintaining duplicate definitions.
+
+---
+
+## Features
+
+- **Typed token model** with semantic flags, mnemonics, precedence/operator
+  order, property bits, source locations, and owned numeric metadata.
+- **Table-driven matching** for keywords, types, operators, and punctuation.
+- **Longest-prefix token matching** with word-boundary checks for word-like
+  tokens.
+- **Numeric literal scanning** through `libsl`:
+  - hexadecimal (`0x...`) first
+  - binary (`0b...`) second
+  - octal third
+  - decimal/real last
+- **Identifier fallback** for names not matched by the keyword/type table.
+- **Implicit multiplication by adjacency**, producing zero-width virtual `*`
+  tokens:
+  - `4ac` produces `4`, virtual `*`, `a`, virtual `*`, `c`
+  - `4 ac` is not implicit multiplication
+- **Self-checking playground** used as the project's development test runner.
+- **No third-party code vendored into `liblexer`**: the core implementation uses
+  C++23 standard library facilities and the shared `libsl` submodule.
+- Shared library, logging, and build configuration are currently provided by
+  the project CMake setup and `libsl`.
+
+---
+
+## Architecture
+
+### `sl::lang::token_t`
+
+Value type representing one lexical token:
+
+| Member | Purpose |
+|---|---|
+| `t` | Token type bits (`number_t`, `id_t`, `operator_t`, etc.) |
+| `s` | Semantic/type flags (`keyword_t`, `type_t`, `const_t`, `leaf_t`, ...) |
+| `m` | Mnemonic (`op_mul`, `kw_if`, `kw_return`, ...) |
+| `text` | View of the source lexeme |
+| `op` | Operator precedence/order |
+| `src` | Source location range (`begin`, `end`, `length`, line/column) |
+| `bits` | Property bits: `v` value, `s` lvalue-assignable, `m` virtual multiply, `u` single UTF-8 symbol |
+| `name` | Human-readable token name |
+| `num` | Shared numeric metadata (`std::shared_ptr<scanner::numbers>`) |
+
+`token_t::operator bool()` tests token validity through `t != type::null_t`,
+so zero-width virtual tokens are still valid tokens.
+
+### `sl::lang::token_table`
+
+Owns a reference list of token definitions:
+
+- `assign()` loads the default token table from
+  `lexer/default_tokens_table.h`.
+- `scan(scanner&)` performs:
+  1. whitespace skipping and EOF detection;
+  2. numeric literal scanning;
+  3. longest-prefix token-table matching with identifier word-boundary checks;
+  4. identifier fallback.
+- `token_table` supports deep copy and move operations safely.
+
+### `sl::lang::lexer`
+
+Drives the tokenization loop:
+
+- `config()` exposes source text, token table, and output token list.
+- `lcc()` runs the lexer over the configured source.
+- `tokens()` returns the produced token list.
+- `dup_tokens()` returns a copy of the token list.
+- `debug_dump()` writes token diagnostics through the shared `libsl` logging
+  system.
+
+The lexer also handles implicit multiplication through
+`apply_if_factor_expr()`, inserting complete zero-width virtual `*` tokens at
+adjacent factor boundaries.
+
+---
+
+## Repository Layout
+
+```text
+lexer/
+  lexer.h / lexer.cxx            Lexer pipeline and implicit multiplication
+  token.h / token.cxx            Token model, token table, scanning
+  default_tokens_table.h         Default keyword/operator/type definitions
+  exports.h                      Export/compiler compatibility definitions
+
+playground/
+  main.cxx                       Calls playground::run()
+  playground.h / playground.cxx  Self-contained lexer test playground
+
+libs/libsl/                      Shared scanner/components/logging submodule
+CMakeLists.txt                   Library and playground build configuration
+CHANGELOG.md                     Project change history
+README.md                        This file
+```
+
+---
+
+## Building
+
+Requirements:
+
+- CMake
+- A C++23-capable compiler
+- Git submodules initialized
+- System libraries referenced by the current CMake configuration
+  (`sqlite3`, `dl`)
+
+Clone with submodules:
+
+```sh
+git clone --recurse-submodules https://github.com/oldbitsnbytes/liblexer.git
+cd liblexer
+```
+
+If already cloned:
+
+```sh
+git submodule update --init --recursive
+```
+
+Configure and build:
+
+```sh
+cmake -S . -B bin
+cmake --build bin -j
+```
+
+This builds:
+
+- `libsl` from `libs/libsl`
+- `liblexer`
+- the `playground` executable at `bin/playground/playground`
+
+---
+
+## Running the Playground
+
+The playground is the project's self-contained test runner; no CTest or
+external test framework is required. It prints `[ PASS ]` / `[ FAIL ]` per
+case and exits non-zero if any case fails.
+
+```sh
+./bin/playground/playground
+```
+
+Current cases cover:
+
+- integer literals (`42`)
+- real literals (`42.042`)
+- hexadecimal literals (`0x2A`)
+- keyword and punctuation (`return;`)
+- keyword boundary handling (`if(x)`)
+- longest-prefix operators (`<<=`, `>>=`)
+- implicit multiplication (`4ac`)
+- whitespace-separated expressions (`4 ac`)
+- identifiers at end of buffer (`value`)
+
+The runner checks token text, token kind, numeric metadata presence, and
+virtual token validity.
+
+---
+
+## Library Usage
+
+Core setup sequence:
+
+```cpp
+#include <lexer/lexer.h>
+
+sl::lang::token_table table;
+table.assign();
+
+sl::lang::token_t::list tokens;
+
+sl::lang::lexer lexer;
+lexer.config().table = &table;
+lexer.config().tokens = &tokens;
+lexer.config().src = "if(x) return 4ac;";
+
+lexer.lcc();
+
+for (const auto& token : tokens) {
+    // token.text, token.t, token.s, token.m, token.op, token.src, ...
+}
+```
+
+See `playground/playground.cxx` for the complete setup including `libsl`
+logging initialization and diagnostics.
+
+---
+
+## Current Status and Limitations
+
+`liblexer` is an early rewrite (`0.1.0`) and its API is still evolving.
+
+Implemented and covered by the playground:
+
+- token model and reference table
+- longest-prefix operator/keyword matching with word boundaries
+- numeric literal priority through `libsl`
+- implicit multiplication virtual tokens
+- safe token numeric ownership
+
+Still planned or incomplete:
+
+- comment skipping helpers (`skip_line_comment`,
+  `skip_multi_line_comment`) are currently placeholders
+- context-sensitive disambiguation for duplicate operator entries such as
+  `!`, `*`, `+`, `-`, and `` ` `` (prefix vs postfix/binary)
+- further lexer configuration/copy-move hardening
+- build-system cleanup and warning/sanitizer configurations
+
+---
+
+## Changelog and Related Projects
+
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Shared support library: [libsl](https://github.com/oldbitsnbytes/libsl)
+
+---
+
+## Author
+
+**Serge Lussier (oldbitsnbytes)**  
+GitHub: [oldbitsnbytes](https://github.com/oldbitsnbytes)
+
+This is a personal project. Source files carry the author's copyright and
+license notices.
