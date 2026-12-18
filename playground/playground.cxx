@@ -1,15 +1,127 @@
 #include "playground.h"
 
+#include <lexer/lexer.h>
 
 #include <iostream>
-#include <cmath>
-#include <algorithm>
-#include <iomanip>
+#include <string_view>
+#include <vector>
 
+namespace {
+
+enum class token_kind { number, keyword, identifier, op, punctuation };
+
+struct expected_token {
+    std::string_view text;
+    token_kind kind;
+};
+
+struct test_case {
+    std::string_view name;
+    std::string_view source;
+    std::vector<expected_token> expected;
+    std::size_t expected_virtual_tokens{0};
+};
+
+bool matches_kind(const sl::lang::token_t& token, token_kind kind)
+{
+    switch (kind) {
+        case token_kind::number:      return token.t == sl::lang::type::number_t;
+        case token_kind::keyword:     return token.is_keyword();
+        case token_kind::identifier:  return token.is_identifier();
+        case token_kind::op:          return token.is_operator();
+        case token_kind::punctuation: return token.is_punctuation();
+    }
+    return false;
+}
+
+void print_tokens(std::ostream& out, const sl::lang::token_t::list& tokens)
+{
+    out << "    actual:   ";
+    if (tokens.empty()) {
+        out << "<no tokens>";
+    }
+    for (const auto& token : tokens) {
+        out << " [" << token.text << " | "
+            << sl::lang::component::mnemonic_name(token.m)
+            << " | len=" << token.src.length
+            << (token.bits.m ? " | virtual" : "") << "]";
+    }
+    out << '\n';
+}
+
+bool run_case(sl::lang::lexer& lexer, const test_case& tc)
+{
+    sl::lang::token_t::list tokens;
+    auto& config = lexer.config();
+    config.src = tc.source;
+    config.tokens = &tokens;
+
+    auto result = lexer.lcc();
+    (void)lexer.debug_dump();
+
+    std::vector<std::string_view> actual_text;
+    actual_text.reserve(tokens.size());
+    for (const auto& token : tokens) {
+        actual_text.push_back(token.text);
+    }
+
+    std::vector<std::string> problems;
+    if (result != rem::Ready) {
+        problems.push_back("lcc() did not return rem::Ready");
+    }
+    if (actual_text.size() != tc.expected.size()) {
+        problems.push_back("token count mismatch");
+    } else {
+        for (std::size_t i = 0; i < actual_text.size(); ++i) {
+            if (actual_text[i] != tc.expected[i].text) {
+                problems.push_back("token text mismatch");
+                break;
+            }
+            if (!matches_kind(tokens[i], tc.expected[i].kind)) {
+                problems.push_back("token kind mismatch");
+                break;
+            }
+            if (tc.expected[i].kind == token_kind::number && !tokens[i].num) {
+                problems.push_back("number token has no numeric metadata");
+                break;
+            }
+        }
+    }
+
+    std::size_t virtual_tokens = 0;
+    for (const auto& token : tokens) {
+        if (token.bits.m && token.src.length == 0) {
+            ++virtual_tokens;
+            if (!static_cast<bool>(token)) {
+                problems.push_back("zero-width virtual token is not valid");
+            }
+        }
+    }
+    if (virtual_tokens != tc.expected_virtual_tokens) {
+        problems.push_back("virtual token count mismatch");
+    }
+
+    if (problems.empty()) {
+        std::cout << "[ PASS ] " << tc.name << " : `" << tc.source << "`\n";
+        return true;
+    }
+
+    std::cout << "[ FAIL ] " << tc.name << " : `" << tc.source << "`\n";
+    std::cout << "    reason:   " << problems.front() << '\n';
+    std::cout << "    expected: ";
+    for (const auto& token : tc.expected) {
+        std::cout << " [" << token.text << "]";
+    }
+    std::cout << " (virtual=" << tc.expected_virtual_tokens << ")\n";
+    print_tokens(std::cout, tokens);
+    return false;
+}
+
+} // namespace
 
 rem::code playground::start_log_thread()
 {
-    m_log.open(std::ios_base::out|std::ios_base::trunc);
+    m_log.open(std::ios_base::out | std::ios_base::trunc);
     log::info << rem::this_location() << log::eol;
     log::write << "Started logbook thread." << log::eol;
     return rem::Ready;
@@ -18,50 +130,44 @@ rem::code playground::start_log_thread()
 rem::code playground::end_log_thread()
 {
     log::info << rem::this_location() << log::eol;
-    m_log.stop(); // waits for  the log::file::run to gracefully terminates.
+    m_log.stop();
     return rem::Done;
 }
-
-
-rem::code playground::test_scan_number(std::string_view num_text)
-{
-    sl::lang::scanner scanner;
-    scanner = num_text;
-    auto _ = log::enter("Test scan numeric expression literal:");
-    auto result = scanner.scan_num_expr();
-    if (!result.first) {
-        log::error << result.first << log::eol;
-        auto id = scanner.scan_identifier();
-        log::write << id.first << log::eol;
-        if (!id.first) {
-            log::write << id.first << log::eol;
-            return id.first;
-        }
-        log::info << "scanned '" << id.second << "'"  << log::eol;
-    }
-    // number test is  valid:
-    auto n = result.second;
-    log::status <<  "scanned: [" << color::Yellow << n.value<float>() << color::R <<"]:" << sl::lang::component::type_name(n.value_type) << " -> "<< result.first  <<  ";" << log::eol;
-   return rem::Ready;
-}
-
 
 rem::code playground::run()
 {
     playground play;
     play.start_log_thread();
-    auto _ = log::enter("Playground is set");
-    log::message << "Starting log thread." << log::eol;
-    //log::info << "check merge_css_xterm256(): " << merge_css_xterm256_rgb() << log::eol;
-    log::info << "Create parent-child object:" << log::eol;
-    auto* parent = new sl::object();
-    auto* child = new sl::object(parent);
-    std::cout << " Now testing scanner with 42.042" << std::endl;
-    std::cerr << playground::test_scan_number("42.042") << std::endl;
-    log::info << "Deleting parent object:" << log::eol;
-    delete parent;
+
+    using k = token_kind;
+    const std::vector<test_case> cases{
+        {"integer", "42", {{"42", k::number}}},
+        {"real", "42.042", {{"42.042", k::number}}},
+        {"hexadecimal", "0x2A", {{"0x2A", k::number}}},
+        {"keyword and punctuation", "return;", {{"return", k::keyword}, {";", k::punctuation}}},
+        {"keyword and call-like paren", "if(x)", {{"if", k::keyword}, {"(", k::op}, {"x", k::identifier}, {")", k::op}}},
+        {"left shift assign", "<<=", {{"<<=", k::op}}},
+        {"right shift assign", ">>=", {{">>=", k::op}}},
+        {"implicit multiply", "4ac", {{"4", k::number}, {"*", k::op}, {"a", k::identifier}, {"*", k::op}, {"c", k::identifier}}, 2},
+        {"separated values are not implicit multiply", "4 ac", {{"4", k::number}, {"ac", k::identifier}}},
+        {"identifier at end of buffer", "value", {{"value", k::identifier}}},
+    };
+
+    sl::lang::token_table table;
+    table.assign();
+
+    sl::lang::lexer lexer;
+    lexer.config().table = &table;
+
+    std::size_t passed = 0;
+    for (const auto& tc : cases) {
+        if (run_case(lexer, tc)) {
+            ++passed;
+        }
+    }
+
+    std::cout << "\n" << passed << '/' << cases.size() << " cases passed.\n";
+
     play.end_log_thread();
-    return rem::Success;
+    return passed == cases.size() ? rem::Success : rem::Failed;
 }
-
-

@@ -2,7 +2,7 @@
 ///@see token.cxx
         {.t=type::keyword_t,.s=type::keyword_t|type::type_t,.m=mnemonic::kw_void,.text="void",.op=operator_order::identifier,.src={},.bits={.v=0,.s=0,.m=0,.u=0},.name="void"},
         {.t=type::keyword_t,.s=type::keyword_t|type::type_t,.m=mnemonic::kw_null,.text="null",.op=operator_order::identifier,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="null"},
-        {.t=type::binary_t,.s=type::binary_t|type::operator_t,.m=mnemonic::op_comparison,.text ="<=>",.op=operator_order::assign,.src={},.bits={.v=1,.s=0,.m=0,.u=0}, .name="comparison operator"},
+        {.t=type::binary_t,.s=type::binary_t|type::operator_t,.m=mnemonic::op_comparison,.text ="<=>",.op=operator_order::comp,.src={},.bits={.v=1,.s=0,.m=0,.u=0}, .name="comparison operator"},
         {.t=type::binary_t,.s=type::binary_t|type::operator_t,.m=mnemonic::op_leftshift,.text ="<<",.op=operator_order::shift,.src={},.bits={.v=1,.s=0,.m=0,.u=0}, .name="left shift"},
         {.t=type::binary_t,.s=type::binary_t|type::operator_t,.m=mnemonic::op_rshift,.text=">>",.op=operator_order::shift,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="right shift"},
         {.t=type::binary_t,.s=type::binary_t|type::operator_t,.m=mnemonic::op_radical,.text="^/",.op=operator_order::exponent,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="radical operator"},
@@ -21,8 +21,8 @@
         {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::assign_t,.m=mnemonic::op_assign_lshift,.text="<<=",.op=operator_order::assign,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="compound assign-left-shift"},// "<<=";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::assign_t,.m=mnemonic::op_assign_rshift,.text=">>=",.op=operator_order::assign,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="compound assign-right-shift"},// ">>=";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::assign_t,.m=mnemonic::op_deref,.text="->",.op=operator_order::deref,.src={},.bits={.v=1,.s=0,.m=0,.u=0} ,.name="dereference pointer operator"},// "->";
-        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_less_eq,.text="<=",.op=operator_order::equality,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="less-or-equal operator"},// "<=";
-        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_greater_eq,.text=">=",.op=operator_order::equality,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="greater-or-equal operator"},// ">=";
+        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_less_eq,.text="<=",.op=operator_order::comp,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="less-or-equal operator"},// "<=";
+        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_greater_eq,.text=">=",.op=operator_order::comp,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="greater-or-equal operator"},// ">=";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_equal,.text="==",.op=operator_order::equality,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="equal operator"},// "==";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_scope,.text="::",.op=operator_order::scope,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="scope operator"},    // "::";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::bool_t,.m=mnemonic::op_not_equal,.text="!=",.op=operator_order::equality,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="not equal operator"},// "==";
@@ -36,13 +36,13 @@
         {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_mul,.text="*",.op=operator_order::product,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="multiply operator"},// "*";
         {.t=type::prefix_t, .s=type::unary_t |type::operator_t|type::unary_t,.m=mnemonic::op_indirection,.text="*",.op=operator_order::prefix,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="indirection prefix operator"},// "*";
         {.t=type::punctuation_t, .s=type::punctuation_t |type::operator_t,.m=mnemonic::kw_line_comment,.text="//",.op=operator_order::noop_,.src={},.bits={.v=0,.s=0,.m=0,.u=0},.name="line comment"},// "//";
-        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_modulo,.text="%",.op=operator_order::addition,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="modulo operator"},// "%";
+        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_modulo,.text="%",.op=operator_order::product,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="modulo operator"},// "%";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_binary_xor,.text="><",.op=operator_order::bits,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="xor operator"},// "><";
-        {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::bool_t,.m=mnemonic::op_less_than,.text="<",.op=operator_order::equality,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="less-than operator"},// "<";
-        {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::bool_t,.m=mnemonic::op_greater_than,.text=">",.op=operator_order::equality,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="greater-than operator"},// ">";
+        {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::bool_t,.m=mnemonic::op_less_than,.text="<",.op=operator_order::comp,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="less-than operator"},// "<";
+        {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::bool_t,.m=mnemonic::op_greater_than,.text=">",.op=operator_order::comp,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="greater-than operator"},// ">";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_assign,.text="=",.op=operator_order::assign,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="assign operator"},// "=";
-        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_binary_and,.text="&",.op=operator_order::addition,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="bitwise and operator"},// "&";
-        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_binary_or,.text="|",.op=operator_order::addition,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="bitwise or operator"},// "|";
+        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_binary_and,.text="&",.op=operator_order::bits,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="bitwise and operator"},// "&";
+        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_binary_or,.text="|",.op=operator_order::bits,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="bitwise or operator"},// "|";
         {.t=type::postfix_t, .s=type::unary_t |type::operator_t|type::postfix_t,.m=mnemonic::op_c1,.text="`",.op=operator_order::bits,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="one complement postfix operator"},// "`"; ///< compl&eacute;ment &agrave; 1
         {.t=type::postfix_t, .s=type::unary_t |type::operator_t|type::postfix_t,.m=mnemonic::op_c2,.text="``",.op=operator_order::bits,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="two complement postfix operator"},// "``";///< compl&eacute;ment &agrave; 2
         {.t=type::postfix_t, .s=type::postfix_t |type::operator_t,.m=mnemonic::op_factorial,.text="!",.op=operator_order::postfix,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="factorial postfix operator"},// "!";
@@ -58,10 +58,9 @@
         {.t=type::closepair_t, .s=type::binary_t |type::operator_t|type::closepair_t,.m=mnemonic::op_close_brace,.text="}",.op=operator_order::pair,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="bloc end"},    // "}";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_div,.text="/",.op=operator_order::product,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="division operator"},// "/";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::punctuation_t,.m=mnemonic::op_comma,.text=",",.op=operator_order::comma,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="comma operator"},    // ",";
-        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_scope,.text="::",.op=operator_order::scope,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="scope operator"},    // "::";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_colon,.text=":",.op=operator_order::scope,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="colon operator"},    // ":";
         {.t=type::punctuation_t, .s=type::punctuation_t,.m=mnemonic::op_semicolon,.text=";",.op=operator_order::scope,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="semicolon punctuation"},    // ":";
-        {.t=type::prefix_t,.s=type::unary_t|type::operator_t|type::prefix_t,.m=mnemonic::op_not_equal,.text ="<<",.op=operator_order::prefix,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="not prefix operator"},    // "!";
+        {.t=type::prefix_t,.s=type::unary_t|type::operator_t|type::prefix_t,.m=mnemonic::op_binary_not,.text ="!",.op=operator_order::prefix,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="not prefix operator"},    // "!";
         {.t=type::punctuation_t,.s=type::punctuation_t,.m=mnemonic::op_squote,.text ="'",.op=operator_order::identifier,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="single quote literal text"},    // "'"
         {.t=type::punctuation_t,.s=type::punctuation_t,.m=mnemonic::op_dquote,.text ="\"",.op=operator_order::identifier,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="double quote literal text"},    // "\""
         {.t=type::binary_t,.s=type::binary_t|type::operator_t,.m=mnemonic::op_ternary,.text ="?",.op=operator_order::ternary,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="ternary operator"},    // "?"

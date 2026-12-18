@@ -5,6 +5,8 @@
 #include <lexer/token.h>
 #include <sl/log.h>
 
+#include <cctype>
+
 namespace sl::lang {
 std::string token_t::mark()
 {
@@ -35,23 +37,32 @@ token_table::token_table()
 {
 }
 
-token_table::~token_table()
+token_table::token_table(const token_table& other)
+    : tokens_reference_table(
+          other.tokens_reference_table
+              ? std::make_unique<token_t::list>(*other.tokens_reference_table)
+              : nullptr)
 {
-    if (!tokens_reference_table) return;
-    for (auto& tk: *tokens_reference_table) {
-        if (tk.num) delete tk.num;
-    }
-    delete tokens_reference_table;
 }
 
+token_table& token_table::operator=(const token_table& other)
+{
+    if (this == &other) return *this;
+    tokens_reference_table =
+        other.tokens_reference_table
+            ? std::make_unique<token_t::list>(*other.tokens_reference_table)
+            : nullptr;
+    return *this;
+}
 
+token_table::~token_table() = default;
 
 rem::code token_table::assign()
 {
     log::info << rem::this_location() << log::eol;
     log::write << " Assign default tokens reference table in heap:" << log::eol;
-    tokens_reference_table = new token_t::list();
-    *tokens_reference_table ={
+    tokens_reference_table = std::make_unique<token_t::list>();
+    *tokens_reference_table = {
 #include <lexer/default_tokens_table.h>
  
     };
@@ -62,59 +73,18 @@ rem::code token_table::assign()
 
 token_t token_table::scan(lang::scanner& _scan)
 {
-    sl::string l = ".";
     _scan.skip_ws();
     if (_scan.eof()) return {};
-    int count=0;
-    for (auto token : *tokens_reference_table) {
-        ++count;
-        l << ".";
-        auto src = *_scan;   // just like auto src = _scan.cursor;
-        auto ref = token.text.begin();
-        auto ref_end = token.text.end();
-        while ((ref != ref_end) && (src != _scan.end)) {
-            if (*src == *ref) {
-                ++src; ++ref; continue;
-            }
-            break;
-        }
-        if (ref == ref_end) {
-            if (*src && !isspace(*src)) {
-                if (token.s & (type::keyword_t|type::type_t)) {
-
-                    continue;
-                }
-            }
-
-            token.src = _scan.location_data;
-            token.src.length = token.text.size();
-            token.src.begin = _scan.cursor;
-            token.text = std::string_view(_scan.cursor, token.text.size());
-            token.src.end = _scan.cursor + token.text.size();
-
-            //_scan.step(token.text.size());
-            return token;
-        }
+    if (!tokens_reference_table) {
+        log::error << rem::this_location() << log::eol;
+        log::write << "token reference table is null; call assign() first." << log::eol;
+        return {};
     }
-    token_t token;
 
-    if (auto [R,S] = _scan.scan_identifier(); !!R) {
-        token.t = type::id_t;
-        token.s = type::id_t|type::leaf_t;
-        token.m = mnemonic::noop;
-        token.text = {*_scan, S.size()};
-        token.src = _scan.location_data;
-        token.src.begin = _scan.cursor;
-        token.src.length = token.text.size();
-        token.src.end = _scan.cursor + token.text.size();
-        token.name = component::mnemonic_name(mnemonic::op_operand);
-        //_scan.step(token.text.size());
-        token.bits.v = 0;
-        return token;
-    }
-    if (auto [R,N] = _scan.scan_num_expr(); !!R) {
+    if (auto [R, N] = _scan.scan_num_expr(); !!R) {
+        token_t token;
         token.t = type::number_t;
-        token.s = type::number_t|type::const_t|N.value_type|type::leaf_t;
+        token.s = type::number_t | type::const_t | N.value_type | type::leaf_t;
         token.m = mnemonic::noop;
         token.text = N.segment;
         token.src = _scan.location_data;
@@ -122,19 +92,69 @@ token_t token_table::scan(lang::scanner& _scan)
         token.src.length = token.text.size();
         token.src.end = _scan.cursor + token.text.size();
         token.bits.v = 1;
-        token.num = new scanner::numbers(N);
+        token.num = std::make_shared<scanner::numbers>(N);
         token.name = component::mnemonic_name(mnemonic::op_operand);
-        //_scan.step(token.text.size());
+        return token;
+    }
+
+    const std::string_view input(
+        _scan.cursor,
+        static_cast<std::size_t>(_scan.end - _scan.cursor)
+    );
+
+    const auto is_word_char = [](char ch) {
+        const auto c = static_cast<unsigned char>(ch);
+        return std::isalnum(c) || ch == '_';
+    };
+
+    const token_t* best_match = nullptr;
+    std::size_t best_length = 0;
+
+    for (const auto& token : *tokens_reference_table) {
+        if (token.text.empty() || token.text.size() > input.size()) continue;
+        if (!input.starts_with(token.text)) continue;
+
+        // Word-like tokens (keywords, types, named operators) must not match
+        // inside a longer identifier: `if(x)` matches, `ifx` does not.
+        if (is_word_char(token.text.back())
+            && token.text.size() < input.size()
+            && is_word_char(input[token.text.size()])) {
+            continue;
+        }
+
+        if (token.text.size() > best_length) {
+            best_length = token.text.size();
+            best_match = &token;
+        }
+    }
+
+    if (best_match) {
+        token_t token = *best_match;
+        token.src = _scan.location_data;
+        token.src.begin = _scan.cursor;
+        token.src.length = best_length;
+        token.src.end = _scan.cursor + best_length;
+        token.text = std::string_view(_scan.cursor, best_length);
+        return token;
+    }
+
+    if (auto [R, S] = _scan.scan_identifier(); !!R) {
+        token_t token;
+        token.t = type::id_t;
+        token.s = type::id_t | type::leaf_t;
+        token.m = mnemonic::noop;
+        token.text = {*_scan, S.size()};
+        token.src = _scan.location_data;
+        token.src.begin = _scan.cursor;
+        token.src.length = token.text.size();
+        token.src.end = _scan.cursor + token.text.size();
+        token.name = component::mnemonic_name(mnemonic::op_operand);
+        token.bits.v = 0;
         return token;
     }
     return {};
 }
 
-
-token_t::~token_t()
-{
-    ;//delete num;
-}
 
 std::string token_t::infos() const
 {

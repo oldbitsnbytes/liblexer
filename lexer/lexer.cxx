@@ -108,30 +108,36 @@ rem::code lexer::debug_dump() const
 
 rem::code lexer::apply_if_factor_expr()
 {
-    log::debug << rem::this_location() << log::eol;
-
     if (data.tokens->empty()) {
-        log::info << color::Yellow << "tokens list " << rem::Empty << log::eol;
         return rem::Rejected;
     }
-    if (auto  back_token = data.tokens->back(); back_token.num) {
-        log::info << "numeric literal backtoken: " << back_token.infos() << log::eol;
-        if (std::isspace(*back_token.src.end) && back_token.src.end != data.token.src.begin) {
-            log::info << " whitespace after backtoken: " << log::eol <<  back_token.mark() << log::eol;
-            return rem::Rejected;
-        }
-        token_t id_token = data.token;
-        data.token.bits.m = 1;
-        data.token.bits.v = 1;
-        data.token.src.end = data.token.src.begin;
-        data.token.m = mnemonic::op_mul;
-        accept(data.token);
-        data.token = id_token;
-        accept(data.token);
-        _scanner.step(1);
-        return rem::Ready;
+
+    const auto& prev = data.tokens->back();
+    const bool prev_is_factor = (prev.t == type::number_t) || prev.is_identifier();
+    if (!prev_is_factor || prev.src.end != data.token.src.begin) {
+        return rem::Rejected;
     }
-    return rem::Rejected;;
+
+    token_t mul{};
+    mul.t = type::binary_t;
+    mul.s = type::binary_t | type::operator_t;
+    mul.m = mnemonic::op_mul;
+    mul.text = "*";
+    mul.op = operator_order::product;
+    mul.src = data.token.src;
+    mul.src.end = data.token.src.begin;
+    mul.src.length = 0;
+    mul.bits.v = 1;
+    mul.bits.m = 1;
+    mul.name = component::mnemonic_name(mnemonic::op_mul);
+    accept(mul);
+
+    // Adjacent identifier factors are emitted one character at a time:
+    // `4ac` becomes `4`, `*`, `a`, `*`, `c`.
+    data.token.text = data.token.text.substr(0, 1);
+    data.token.src.length = 1;
+    data.token.src.end = data.token.src.begin + 1;
+    return rem::Ready;
 }
 
 

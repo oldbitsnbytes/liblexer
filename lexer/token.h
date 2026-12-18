@@ -17,6 +17,7 @@
 
 
 #pragma once
+#include <memory>
 #include <sl/string.h>
 #include <sl/scanner.h>
 
@@ -31,7 +32,6 @@ struct token_t {
     std::string_view        text{sl::lang::text::kw_null};
     sl::lang::operator_order op{sl::lang::operator_order::noop_};
     sl::string::location<> src{};
-    ~token_t();
     struct prop_bits
     {
         uint8_t v: 1; // This token is a usable value into expression.
@@ -41,7 +41,7 @@ struct token_t {
     }bits{.v=0,.s=0,.m=0,.u=0};
 
     std::string_view name{"unknown"};
-    explicit operator bool() const { return src.length > 0; }
+    explicit operator bool() const { return t != type::null_t; }
     [[nodiscard]] std::string infos() const;
 
     [[nodiscard]] bool is_operator() const { return s & type::operator_t; }
@@ -52,15 +52,19 @@ struct token_t {
     [[nodiscard]] bool is_integer() const { return s & type::integer_t; }
     std::string mark();
 
-    scanner::numbers *num{nullptr};
+    std::shared_ptr<scanner::numbers> num{};
 };
 
 
 class token_table {
-    token_t::list* tokens_reference_table{nullptr};
+    std::unique_ptr<token_t::list> tokens_reference_table{};
 
 public:
     token_table();
+    token_table(const token_table& other);
+    token_table& operator=(const token_table& other);
+    token_table(token_table&&) noexcept = default;
+    token_table& operator=(token_table&&) noexcept = default;
     virtual ~token_table();
 
     virtual rem::code assign();
