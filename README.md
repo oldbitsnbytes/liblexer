@@ -253,3 +253,19 @@ GitHub: [oldbitsnbytes](https://github.com/oldbitsnbytes)
 
 This is a personal project. Source files carry the author's copyright and
 license notices.
+
+---
+
+## Documentation and Development Assistance
+
+This `README.md` was written and redacted by **DeepSeek V4.1 Flash 1214 Free**
+running through **OpenCode** on **Arch Linux** using the local
+**`ollama.service`**.
+
+In this project, this AI assistant serves as:
+
+- technical documentation redactor
+- technical consultant
+- bug-chasing coding assistant
+- tester
+
