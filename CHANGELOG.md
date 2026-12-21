@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Square root prefix operator (`sqrt` and `√`) backed by the new
+  `mnemonic::op_sqrt` in `libsl`, alongside the existing binary radical
+  operator (`^/`).
+- Single UTF-8 symbol scanning through `scanner::scan_utf8_symbol()` in
+  `libsl`; matching table entries are flagged with `bits.u`.
+- Line comment skipping (`//`) and block comment skipping (`/* ... */`) in
+  `lexer::lcc()`, including `rem::Failed` reporting for unterminated block
+  comments.
+- Playground coverage for comment skipping, radical/square root operators,
+  UTF-8 symbols and expected non-`Ready` results.
+
+### Changed
+
+- Updated the `libsl` submodule for the square root mnemonic and UTF-8 symbol
+  scanner support.
+- Extended playground token expectations with the `bits.u` flag and optional
+  numeric metadata requirements.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

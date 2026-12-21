@@ -38,6 +38,15 @@ components through `<sl/...>` rather than maintaining duplicate definitions.
   - octal third
   - decimal/real last
 - **Identifier fallback** for names not matched by the keyword/type table.
+- **Single UTF-8 symbol scanning** for table entries such as `π` and `√`,
+  automatically flagged with the `bits.u` property.
+- **Square root prefix operator** (`sqrt` and `√`) alongside the binary
+  radical operator (`^/`).
+- **Comment skipping**:
+  - line comments starting with `//` until end of line or EOF;
+  - block comments `/* ... */`, including multi-line comments through a
+    single block comment.
+  - an unterminated block comment logs an error and returns `rem::Failed`.
 - **Implicit multiplication by adjacency**, producing zero-width virtual `*`
   tokens:
   - `4ac` produces `4`, virtual `*`, `a`, virtual `*`, `c`
@@ -181,9 +190,13 @@ Current cases cover:
 - implicit multiplication (`4ac`)
 - whitespace-separated expressions (`4 ac`)
 - identifiers at end of buffer (`value`)
+- binary radical operator (`^/`)
+- square root prefix operator (`sqrt` and `√`)
+- UTF-8 symbol recognition with `bits.u` (`π`, `√`)
+- line and block comment skipping, including unclosed block failure
 
-The runner checks token text, token kind, numeric metadata presence, and
-virtual token validity.
+The runner checks token text, token kind, numeric metadata presence, the
+single UTF-8 symbol flag, and virtual token validity.
 
 ---
 
@@ -225,13 +238,14 @@ Implemented and covered by the playground:
 - token model and reference table
 - longest-prefix operator/keyword matching with word boundaries
 - numeric literal priority through `libsl`
+- square root prefix operator and binary radical operator
+- single UTF-8 symbol recognition
 - implicit multiplication virtual tokens
+- line and block comment skipping
 - safe token numeric ownership
 
 Still planned or incomplete:
 
-- comment skipping helpers (`skip_line_comment`,
-  `skip_multi_line_comment`) are currently placeholders
 - context-sensitive disambiguation for duplicate operator entries such as
   `!`, `*`, `+`, `-`, and `` ` `` (prefix vs postfix/binary)
 - further lexer configuration/copy-move hardening

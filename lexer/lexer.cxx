@@ -59,6 +59,18 @@ rem::code lexer::lcc()
         // else
 
         if (data.token) {
+            if (data.token.m == mnemonic::kw_line_comment) {
+                if (auto R = skip_line_comment(); !R) {
+                    return R;
+                }
+                continue;
+            }
+            if (data.token.m == mnemonic::kw_begin_comment) {
+                if (auto R = skip_multi_line_comment(); !R) {
+                    return R;
+                }
+                continue;
+            }
             switch (data.token.t) {
                 case type::id_t:
                     apply_if_factor_expr();
@@ -143,12 +155,42 @@ rem::code lexer::apply_if_factor_expr()
 
 rem::code lexer::skip_line_comment()
 {
-    return rem::NotImplemented;
+    const auto remaining = static_cast<std::size_t>(_scanner.end - _scanner.cursor);
+    if (remaining < 2 || _scanner.cursor[0] != '/' || _scanner.cursor[1] != '/') {
+        return rem::Rejected;
+    }
+
+    auto cc = _scanner.cursor + 2;
+    while (cc != _scanner.end && *cc != '\n' && *cc != '\r') {
+        ++cc;
+    }
+
+    const auto length = static_cast<std::size_t>(cc - _scanner.cursor);
+    _scanner.step(length);
+    return rem::Ready;
 }
 
 rem::code lexer::skip_multi_line_comment()
 {
-    return rem::NotImplemented;
+    const auto remaining = static_cast<std::size_t>(_scanner.end - _scanner.cursor);
+    if (remaining < 2 || _scanner.cursor[0] != '/' || _scanner.cursor[1] != '*') {
+        return rem::Rejected;
+    }
+
+    auto cc = _scanner.cursor + 2;
+    while (static_cast<std::size_t>(_scanner.end - cc) >= 2) {
+        if (cc[0] == '*' && cc[1] == '/') {
+            cc += 2;
+            const auto length = static_cast<std::size_t>(cc - _scanner.cursor);
+            _scanner.step(length);
+            return rem::Ready;
+        }
+        ++cc;
+    }
+
+    log::error << rem::this_location() << log::eol;
+    log::write << "unterminated multi-line comment" << log::eol;
+    return rem::Failed;
 }
 
 void lexer::reset()

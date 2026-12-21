@@ -22,6 +22,7 @@ struct test_case {
     std::string_view source;
     std::vector<expected_token> expected;
     std::size_t expected_virtual_tokens{0};
+    rem::code expected_result{rem::Ready};
 };
 
 bool matches_kind(const sl::lang::token_t& token, token_kind kind)
@@ -68,8 +69,8 @@ bool run_case(sl::lang::lexer& lexer, const test_case& tc)
     }
 
     std::vector<std::string> problems;
-    if (result != rem::Ready) {
-        problems.push_back("lcc() did not return rem::Ready");
+    if (result != tc.expected_result) {
+        problems.push_back("lcc() result mismatch");
     }
     if (actual_text.size() != tc.expected.size()) {
         problems.push_back("token count mismatch");
@@ -181,6 +182,28 @@ rem::code playground::run()
             {")", k::op}, {";", k::punctuation},
         }},
         {"unicode pi number", "π", {{"π", k::number, true, false}}},
+        {"line comment skipped", "a // commentaire\nb", {
+            {"a", k::identifier}, {"b", k::identifier},
+        }},
+        {"line comment at end of buffer", "value // trailing", {
+            {"value", k::identifier},
+        }},
+        {"block comment skipped", "a /* commentaire */ b", {
+            {"a", k::identifier}, {"b", k::identifier},
+        }},
+        {"block comment with newline", "a /* ligne 1\nligne 2 */ b", {
+            {"a", k::identifier}, {"b", k::identifier},
+        }},
+        {"block opener inside line comment", "a // /* not a block\nb", {
+            {"a", k::identifier}, {"b", k::identifier},
+        }},
+        {"line opener inside block comment", "a /* // not a line */ b", {
+            {"a", k::identifier}, {"b", k::identifier},
+        }},
+        {"comment-only source produces no tokens", "// only comment", {}},
+        {"unterminated block comment fails", "a /* nope", {
+            {"a", k::identifier},
+        }, 0, rem::Failed},
     };
 
     sl::lang::token_table table;
