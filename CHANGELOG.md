@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `playground` homegrown test framework: `test_case`, `suite`, `check`
+  assertions (`equal`, `not_equal`, `is_true`, `is_false`, `fail`) and
+  `playground::run()`, built on `sl::string`, `rem::code` and `sl::log`.
+- `playground/lexer_tests.cxx` containing the migrated lexer suite.
 - Square root prefix operator (`sqrt` and `√`) backed by the new
   `mnemonic::op_sqrt` in `libsl`, alongside the existing binary radical
   operator (`^/`).
@@ -22,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Reworked `playground` around the new natural-C++ test framework and moved
+  the lexer test cases into a registered `playground::suite`.
 - Updated the `libsl` submodule for the square root mnemonic and UTF-8 symbol
   scanner support.
 - Extended playground token expectations with the `bits.u` flag and optional

@@ -51,7 +51,9 @@ components through `<sl/...>` rather than maintaining duplicate definitions.
   tokens:
   - `4ac` produces `4`, virtual `*`, `a`, virtual `*`, `c`
   - `4 ac` is not implicit multiplication
-- **Self-checking playground** used as the project's development test runner.
+- **`playground` test framework**: lightweight homegrown test runner and
+  assertion helpers built on `libsl` (`sl::string`, `rem::code`, `sl::log`),
+  using ordinary C++ objects and functions.
 - **No third-party code vendored into `liblexer`**: the core implementation uses
   C++23 standard library facilities and the shared `libsl` submodule.
 - Shared library, logging, and build configuration are currently provided by
@@ -121,7 +123,8 @@ lexer/
 
 playground/
   main.cxx                       Calls playground::run()
-  playground.h / playground.cxx  Self-contained lexer test playground
+  playground.h / playground.cxx  Mini C++ test framework (suite, check, run)
+  lexer_tests.cxx                Lexer test suite registered with playground::suite
 
 libs/libsl/                      Shared scanner/components/logging submodule
 CMakeLists.txt                   Library and playground build configuration
@@ -171,12 +174,26 @@ This builds:
 
 ## Running the Playground
 
-The playground is the project's self-contained test runner; no CTest or
-external test framework is required. It prints `[ PASS ]` / `[ FAIL ]` per
-case and exits non-zero if any case fails.
+The playground is the project's lightweight homegrown test framework, built
+on `libsl` (`sl::string`, `rem::code`, `sl::log`) rather than an external
+library. Tests are ordinary C++ functions registered through `playground::suite`
+objects, with assertions provided by `playground::check`. It prints
+`[ PASS ]` / `[ FAIL ]` per case and exits non-zero if any case fails.
 
 ```sh
 ./bin/playground/playground
+```
+
+A test case looks like:
+
+```cpp
+const playground::suite lexer_suite{"lexer", {
+    {"integer literal", [] {
+        // ...
+        playground::check::equal(tokens[0].text, "42");
+        return rem::Success;
+    }},
+}};
 ```
 
 Current cases cover:
@@ -224,7 +241,7 @@ for (const auto& token : tokens) {
 }
 ```
 
-See `playground/playground.cxx` for the complete setup including `libsl`
+See `playground/lexer_tests.cxx` for the complete setup including `libsl`
 logging initialization and diagnostics.
 
 ---

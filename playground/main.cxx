@@ -1,7 +1,7 @@
 #include "playground.h"
 
-
-auto main() -> int {
+int main()
+{
     auto r = playground::run();
-    return !!r ? 0:-1;
+    return !!r ? 0 : 1;
 }
