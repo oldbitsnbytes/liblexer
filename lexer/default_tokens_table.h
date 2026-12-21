@@ -6,6 +6,8 @@
         {.t=type::binary_t,.s=type::binary_t|type::operator_t,.m=mnemonic::op_leftshift,.text ="<<",.op=operator_order::shift,.src={},.bits={.v=1,.s=0,.m=0,.u=0}, .name="left shift"},
         {.t=type::binary_t,.s=type::binary_t|type::operator_t,.m=mnemonic::op_rshift,.text=">>",.op=operator_order::shift,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="right shift"},
         {.t=type::binary_t,.s=type::binary_t|type::operator_t,.m=mnemonic::op_radical,.text="^/",.op=operator_order::exponent,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="radical operator"},
+        {.t=type::prefix_t,.s=type::prefix_t|type::operator_t,.m=mnemonic::op_sqrt,.text="sqrt",.op=operator_order::prefix,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="square root prefix operator"},
+        {.t=type::prefix_t,.s=type::prefix_t|type::operator_t,.m=mnemonic::op_sqrt,.text="√",.op=operator_order::prefix,.src={},.bits={.v=1,.s=0,.m=0,.u=1},.name="square root symbol prefix operator"},
         {.t=type::binary_t,.s=type::binary_t|type::operator_t,.m=mnemonic::op_exponent,.text="^",.op=operator_order::exponent,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="exponent operator"},
         {.t=type::unary_t, .s=type::unary_t |type::operator_t,.m=mnemonic::op_decr,.text="--",.op=operator_order::prefix,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="decrement operator"},
         {.t=type::unary_t, .s=type::unary_t |type::operator_t,.m=mnemonic::op_incr,.text="++",.op=operator_order::prefix,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="increment operator"},

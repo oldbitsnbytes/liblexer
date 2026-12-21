@@ -97,6 +97,23 @@ token_t token_table::scan(lang::scanner& _scan)
         return token;
     }
 
+    if (auto [R, symbol] = _scan.scan_utf8_symbol(); !!R) {
+        // A single UTF-8 symbol is matched as-is against the token texts
+        // (e.g. "√", "π"), and automatically flagged as a single symbol.
+        for (const auto& entry : *tokens_reference_table) {
+            if (entry.text != symbol) continue;
+            token_t token = entry;
+            token.src = _scan.location_data;
+            token.src.begin = _scan.cursor;
+            token.src.length = symbol.size();
+            token.src.end = _scan.cursor + symbol.size();
+            token.text = symbol;
+            token.bits.u = 1;
+            return token;
+        }
+        return {};
+    }
+
     const std::string_view input(
         _scan.cursor,
         static_cast<std::size_t>(_scan.end - _scan.cursor)

@@ -13,6 +13,8 @@ enum class token_kind { number, keyword, identifier, op, punctuation };
 struct expected_token {
     std::string_view text;
     token_kind kind;
+    bool utf_symbol{false};
+    bool numeric_metadata{true};
 };
 
 struct test_case {
@@ -81,8 +83,14 @@ bool run_case(sl::lang::lexer& lexer, const test_case& tc)
                 problems.push_back("token kind mismatch");
                 break;
             }
-            if (tc.expected[i].kind == token_kind::number && !tokens[i].num) {
+            if (tc.expected[i].kind == token_kind::number
+                && tc.expected[i].numeric_metadata
+                && !tokens[i].num) {
                 problems.push_back("number token has no numeric metadata");
+                break;
+            }
+            if (tc.expected[i].utf_symbol && !tokens[i].bits.u) {
+                problems.push_back("expected single UTF-8 symbol flag");
                 break;
             }
         }
@@ -151,6 +159,28 @@ rem::code playground::run()
         {"implicit multiply", "4ac", {{"4", k::number}, {"*", k::op}, {"a", k::identifier}, {"*", k::op}, {"c", k::identifier}}, 2},
         {"separated values are not implicit multiply", "4 ac", {{"4", k::number}, {"ac", k::identifier}}},
         {"identifier at end of buffer", "value", {{"value", k::identifier}}},
+        {"radical expression", "c=(a^2 + b^2)^/2;", {
+            {"c", k::identifier}, {"=", k::op}, {"(", k::op},
+            {"a", k::identifier}, {"^", k::op}, {"2", k::number},
+            {"+", k::op},
+            {"b", k::identifier}, {"^", k::op}, {"2", k::number},
+            {")", k::op}, {"^/", k::op}, {"2", k::number}, {";", k::punctuation},
+        }},
+        {"square root prefix operator", "c=sqrt(a^2+b^2);", {
+            {"c", k::identifier}, {"=", k::op}, {"sqrt", k::op}, {"(", k::op},
+            {"a", k::identifier}, {"^", k::op}, {"2", k::number},
+            {"+", k::op},
+            {"b", k::identifier}, {"^", k::op}, {"2", k::number},
+            {")", k::op}, {";", k::punctuation},
+        }},
+        {"square root unicode prefix operator", "c=√(a^2+b^2);", {
+            {"c", k::identifier}, {"=", k::op}, {"√", k::op, true}, {"(", k::op},
+            {"a", k::identifier}, {"^", k::op}, {"2", k::number},
+            {"+", k::op},
+            {"b", k::identifier}, {"^", k::op}, {"2", k::number},
+            {")", k::op}, {";", k::punctuation},
+        }},
+        {"unicode pi number", "π", {{"π", k::number, true, false}}},
     };
 
     sl::lang::token_table table;
