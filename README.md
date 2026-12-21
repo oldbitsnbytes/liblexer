@@ -252,6 +252,7 @@ logging initialization and diagnostics.
 
 Implemented and covered by the playground:
 
+- homegrown `playground` test framework built on `libsl`
 - token model and reference table
 - longest-prefix operator/keyword matching with word boundaries
 - numeric literal priority through `libsl`
