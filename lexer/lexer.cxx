@@ -34,29 +34,7 @@ rem::code lexer::lcc()
         // -----------------------------------------------------
         auto stop = *_scanner;
         log::write << "scanning at:" << log::eol << _scanner.mark().first << log::eol;
-        // On désactive le scanning des nombres litéraux pour voir s'il est possible de la faire depuis token::scan
-        // if (auto [R,N] = _scanner.scan_num_expr(); !!R) {
-        //     data.token.t = type::number_t;
-        //     data.token.s = type::number_t|type::const_t|N.value_type|type::leaf_t;
-        //     data.token.m = mnemonic::noop;
-        //     data.token.text = N.segment;
-        //     data.token.src = _scanner.location_data;
-        //     data.token.src.begin = _scanner.cursor;
-        //     data.token.src.length = data.token.text.size();
-        //     data.token.src.end = _scanner.cursor + data.token.text.size();
-        //     data.token.bits.v = 1;
-        //     data.token.num = new scanner::numbers(N);
-        //     data.token.name = component::mnemonic_name(mnemonic::op_operand);
-        //     _scanner.step(data.token.text.size());
-        //     accept(data.token);
-        //     continue;
-        // }
         data.token = data.table->scan(_scanner);
-        // if (_data.token) {
-        //     log::write << _data.token.infos() << log::eol;
-        //     log::write << _data.token.mark() << log::eol;
-        // }
-        // else
 
         if (data.token) {
             if (data.token.m == mnemonic::kw_line_comment) {
