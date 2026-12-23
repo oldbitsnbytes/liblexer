@@ -15,7 +15,6 @@ PROJECT(playground
 add_executable(playground
     playground.h
     playground.cxx
-    lexer_tests.cxx
     main.cxx
 )
 #

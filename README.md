@@ -124,7 +124,6 @@ lexer/
 playground/
   main.cxx                       Calls playground::run()
   playground.h / playground.cxx  Mini C++ test framework (suite, check, run)
-  lexer_tests.cxx                Lexer test suite registered with playground::suite
 
 libs/libsl/                      Shared scanner/components/logging submodule
 CMakeLists.txt                   Library and playground build configuration
@@ -196,24 +195,8 @@ const playground::suite lexer_suite{"lexer", {
 }};
 ```
 
-Current cases cover:
-
-- integer literals (`42`)
-- real literals (`42.042`)
-- hexadecimal literals (`0x2A`)
-- keyword and punctuation (`return;`)
-- keyword boundary handling (`if(x)`)
-- longest-prefix operators (`<<=`, `>>=`)
-- implicit multiplication (`4ac`)
-- whitespace-separated expressions (`4 ac`)
-- identifiers at end of buffer (`value`)
-- binary radical operator (`^/`)
-- square root prefix operator (`sqrt` and `√`)
-- UTF-8 symbol recognition with `bits.u` (`π`, `√`)
-- line and block comment skipping, including unclosed block failure
-
-The runner checks token text, token kind, numeric metadata presence, the
-single UTF-8 symbol flag, and virtual token validity.
+The framework ships without built-in test cases for now; suites are intended
+to be registered by the project author as work progresses.
 
 ---
 
@@ -241,7 +224,7 @@ for (const auto& token : tokens) {
 }
 ```
 
-See `playground/lexer_tests.cxx` for the complete setup including `libsl`
+See `playground/playground.cxx` for the test framework runner and `libsl`
 logging initialization and diagnostics.
 
 ---
@@ -250,7 +233,7 @@ logging initialization and diagnostics.
 
 `liblexer` is an early rewrite (`0.1.0`) and its API is still evolving.
 
-Implemented and covered by the playground:
+Implemented:
 
 - homegrown `playground` test framework built on `libsl`
 - token model and reference table
