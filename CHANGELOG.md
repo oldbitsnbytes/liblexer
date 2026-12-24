@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Lexer playground test case `lex a = 42; b = (4ac);` exercising implicit
+  multiplication and `lexer::debug_dump()` through the `libsl` logger.
 - `playground` homegrown test framework: `test_case`, `suite`, `check`
   assertions (`equal`, `not_equal`, `is_true`, `is_false`, `fail`) and
   `playground::run()`, built on `sl::string`, `rem::code` and `sl::log`.
@@ -23,8 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Reworked `playground` around the new natural-C++ test framework; the
-  playground is intentionally left without built-in test cases.
+- Reworked `playground` around the new natural-C++ test framework; test
+  session output is emitted through the `libsl` logger with `log::enter`
+  scopes.
 - Updated the `libsl` submodule for the square root mnemonic and UTF-8 symbol
   scanner support.
 - Extended playground token expectations with the `bits.u` flag and optional
@@ -34,6 +37,188 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Removed the built-in `playground/lexer_tests.cxx` suite so tests can be
   defined in the project author's own style.
+
+## Latest tests output:
+
+```text
+[main thread] log::file::open :[18:30:59.736]
+  [18:30:59.738] File: playground.cxx| Line #91| Function: playground::run()
+  Started playground test session.
+  test: lexer :: lex a = 42; b = (4ac);
+    [18:30:59.738] File: playground.cxx| Line #108| Function: playground::run()
+    lexer :: lex a = 42; b = (4ac);
+    [Info] file: token.cxx           Line #62   ⨍:sl::lang::token_table::assign()
+     Assign default tokens reference table in heap:
+    Tokens reference table has 120 entries.
+    <✓ Done>
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.738] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+      
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+        
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+          
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [Debug] sync'ing
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+            
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+              
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+                
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+                  
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+                   
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [Debug] sync'ing
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+                    
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+                     
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+                      
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    scanning at:
+    a = 42; b = (4ac);
+      [18:30:59.739] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      testing log::scope:
+      [Debug] scanning numeric expression
+      [Debug] state:
+      a = 42; b = (4ac);
+                       
+        [18:30:59.739] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        Performing scan :
+      [18:30:59.739] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      stepping
+    file: lexer.cxx           Line #87   ⨍:sl::lang::lexer::debug_dump()
+    Here the tokens:
+    ---------------------------------------------------------------------------------
+    [operand                       ](  1,1  )  "a" [identifier] {leaf|identifier}
+    [assign operator               ](  1,3  )  "=" [binary operator] {operator|binary operator}
+    [operand                       ](  1,5  )  "42" [number] {number|leaf|i8|const}
+    [semicolon punctuation         ](  1,7  )  ";" [punctuation] {punctuation}
+    [operand                       ](  1,9  )  "b" [identifier] {leaf|identifier}
+    [assign operator               ](  1,11 )  "=" [binary operator] {operator|binary operator}
+    [left-parenthesis              ](  1,13 )  "(" [opening pair] {operator|binary operator|opening pair}
+    [operand                       ](  1,14 )  "4" [number] {number|leaf|i8|const}
+    [mul                           ](  1,15 )  "*" [binary operator] {operator|binary operator}
+    [operand                       ](  1,15 )  "a" [identifier] {leaf|identifier}
+    [mul                           ](  1,16 )  "*" [binary operator] {operator|binary operator}
+    [operand                       ](  1,16 )  "c" [identifier] {leaf|identifier}
+    [right-parenthesis             ](  1,17 )  ")" [closing pair] {operator|binary operator|closing pair}
+    [semicolon punctuation         ](  1,18 )  ";" [punctuation] {punctuation}
+    ---------------------------------------------------------------------------------
+  1/1 tests passed.
+  [Info] <✓ Done>
+log::file::close filesystem @18:31:00.236 : [🌟 Success ].
+```
 
 ## [0.1.0] - 2026-12-18
 

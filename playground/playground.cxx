@@ -1,5 +1,6 @@
 #include "playground.h"
 
+#include <lexer/lexer.h>
 #include <sl/log.h>
 
 #include <exception>
@@ -55,12 +56,39 @@ void report_failure(std::string_view message, std::source_location location)
 
 } // namespace detail
 
+namespace {
+
+const suite lexer_suite{"lexer", {
+    {"lex a = 42; b = (4ac);", [] {
+        sl::lang::token_table table;
+        table.assign();
+
+        sl::lang::token_t::list tokens;
+        sl::lang::lexer lexer;
+        lexer.config().table = &table;
+        lexer.config().tokens = &tokens;
+        lexer.config().src = "a = 42; b = (4ac);";
+
+        const auto result = lexer.lcc();
+        const auto dumped = lexer.debug_dump();
+
+        check::equal(result, rem::Ready);
+        check::equal(dumped, rem::Ready);
+        check::equal(tokens.size(), std::size_t{14});
+        return result == rem::Ready && tokens.size() == std::size_t{14}
+                   ? rem::Success
+                   : rem::Failed;
+    }},
+}};
+
+} // namespace
+
 rem::code run()
 {
-    log book{"playground_logs"};
+    class log book{"playground_logs"};
+
     book.open(std::ios_base::out | std::ios_base::trunc);
-    log::info << rem::this_location() << log::eol;
-    log::write << "Started playground test session." << log::eol;
+    auto _ = log::enter("Started playground test session.");
 
     std::size_t passed = 0;
     std::size_t failed = 0;
@@ -119,8 +147,8 @@ rem::code run()
     }
 
     sl::string summary;
-    summary << "\n" << passed << '/' << (passed + failed) << " tests passed.";
-    std::cout << *summary << '\n';
+    summary << passed << '/' << (passed + failed) << " tests passed.";
+    // std::cout << *summary << '\n';
     log::write << *summary << log::eol;
     log::info << rem::Done << log::eol;
 

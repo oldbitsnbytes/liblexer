@@ -195,8 +195,9 @@ const playground::suite lexer_suite{"lexer", {
 }};
 ```
 
-The framework ships without built-in test cases for now; suites are intended
-to be registered by the project author as work progresses.
+The playground currently includes a lexer test case that lexes
+`a = 42; b = (4ac);` and writes the resulting token dump through the `libsl`
+logger; additional suites can be registered as work progresses.
 
 ---
 
