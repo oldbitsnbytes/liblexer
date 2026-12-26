@@ -42,7 +42,7 @@
         {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_binary_xor,.text="><",.op=operator_order::bits,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="xor operator"},// "><";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::bool_t,.m=mnemonic::op_less_than,.text="<",.op=operator_order::comp,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="less-than operator"},// "<";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::bool_t,.m=mnemonic::op_greater_than,.text=">",.op=operator_order::comp,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="greater-than operator"},// ">";
-        {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_assign,.text="=",.op=operator_order::assign,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="assign operator"},// "=";
+        {.t=type::binary_t, .s=type::binary_t |type::operator_t|type::assign_t,.m=mnemonic::op_assign,.text="=",.op=operator_order::assign,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="assign operator"},// "=";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_binary_and,.text="&",.op=operator_order::bits,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="bitwise and operator"},// "&";
         {.t=type::binary_t, .s=type::binary_t |type::operator_t,.m=mnemonic::op_binary_or,.text="|",.op=operator_order::bits,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="bitwise or operator"},// "|";
         {.t=type::postfix_t, .s=type::unary_t |type::operator_t|type::postfix_t,.m=mnemonic::op_c1,.text="`",.op=operator_order::bits,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="one complement postfix operator"},// "`"; ///< compl&eacute;ment &agrave; 1

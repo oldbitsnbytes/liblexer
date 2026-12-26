@@ -19,6 +19,7 @@ set(HEADERS
     ${SRC_PREFIX}/default_tokens_table.h
     ${SRC_PREFIX}/token.h
     ${SRC_PREFIX}/lexer.h
+    ${SRC_PREFIX}/lexical_colors.h
 
 )
 
@@ -31,6 +32,7 @@ add_library(${PROJECT_NAME}
     #${SRC_PREFIX}/components.cxx
     ${SRC_PREFIX}/token.cxx
     ${SRC_PREFIX}/lexer.cxx
+    ${SRC_PREFIX}/lexical_colors.cxx
 )
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)

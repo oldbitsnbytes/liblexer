@@ -1,6 +1,7 @@
 #include "playground.h"
 
 #include <lexer/lexer.h>
+#include <lexer/lexical_colors.h>
 #include <sl/log.h>
 
 #include <exception>
@@ -75,9 +76,57 @@ const suite lexer_suite{"lexer", {
         check::equal(result, rem::Ready);
         check::equal(dumped, rem::Ready);
         check::equal(tokens.size(), std::size_t{14});
+        check::is_true((tokens[1].s & sl::lang::type::assign_t) != 0);
+        check::equal(sl::lang::lexical_color_db::fg_for(tokens[1]), color::HotPink);
         return result == rem::Ready && tokens.size() == std::size_t{14}
                    ? rem::Success
                    : rem::Failed;
+    }},
+    {"lexical color db maps token types", [] {
+        const auto make_token = [](sl::lang::type::value t, sl::lang::type::value s,
+                                   sl::lang::mnemonic m = sl::lang::mnemonic::noop) {
+            sl::lang::token_t token{};
+            token.t = t;
+            token.s = s;
+            token.m = m;
+            return token;
+        };
+
+        const auto comment = make_token(sl::lang::type::punctuation_t,
+                                        sl::lang::type::punctuation_t,
+                                        sl::lang::mnemonic::kw_line_comment);
+        const auto number = make_token(sl::lang::type::number_t, sl::lang::type::number_t);
+        const auto text = make_token(sl::lang::type::text_t, sl::lang::type::text_t);
+        const auto type = make_token(sl::lang::type::prefix_t,
+                                     sl::lang::type::prefix_t | sl::lang::type::operator_t
+                                         | sl::lang::type::u8_t | sl::lang::type::type_t
+                                         | sl::lang::type::keyword_t);
+        const auto keyword = make_token(sl::lang::type::keyword_t, sl::lang::type::keyword_t);
+        const auto identifier = make_token(sl::lang::type::id_t,
+                                           sl::lang::type::id_t | sl::lang::type::leaf_t);
+        const auto open_pair = make_token(sl::lang::type::openpair_t,
+                                          sl::lang::type::binary_t | sl::lang::type::operator_t
+                                              | sl::lang::type::openpair_t);
+        const auto punctuation = make_token(sl::lang::type::punctuation_t,
+                                            sl::lang::type::punctuation_t);
+        const auto assignment = make_token(sl::lang::type::binary_t,
+                                           sl::lang::type::binary_t | sl::lang::type::operator_t
+                                               | sl::lang::type::assign_t);
+        const auto op = make_token(sl::lang::type::binary_t,
+                                   sl::lang::type::binary_t | sl::lang::type::operator_t);
+
+        bool ok = true;
+        ok &= check::equal(sl::lang::lexical_color_db::fg_for(comment), color::Grey54);
+        ok &= check::equal(sl::lang::lexical_color_db::fg_for(number), color::Orange1);
+        ok &= check::equal(sl::lang::lexical_color_db::fg_for(text), color::LightSalmon1);
+        ok &= check::equal(sl::lang::lexical_color_db::fg_for(type), color::SpringGreen2);
+        ok &= check::equal(sl::lang::lexical_color_db::fg_for(keyword), color::SteelBlue1);
+        ok &= check::equal(sl::lang::lexical_color_db::fg_for(identifier), color::White);
+        ok &= check::equal(sl::lang::lexical_color_db::fg_for(open_pair), color::Yellow2);
+        ok &= check::equal(sl::lang::lexical_color_db::fg_for(punctuation), color::Grey70);
+        ok &= check::equal(sl::lang::lexical_color_db::fg_for(assignment), color::HotPink);
+        ok &= check::equal(sl::lang::lexical_color_db::fg_for(op), color::OrangeRed1);
+        return ok ? rem::Success : rem::Failed;
     }},
 }};
 

@@ -51,6 +51,9 @@ components through `<sl/...>` rather than maintaining duplicate definitions.
   tokens:
   - `4ac` produces `4`, virtual `*`, `a`, virtual `*`, `c`
   - `4 ac` is not implicit multiplication
+- **Lexical color database** (`lexer/lexical_colors.*`): maps token types to
+  `libsl` colors (`color::pair`/`color::value`) and can render ANSI-colored
+  token text through `lexical_color_db::paint()`.
 - **`playground` test framework**: lightweight homegrown test runner and
   assertion helpers built on `libsl` (`sl::string`, `rem::code`, `sl::log`),
   using ordinary C++ objects and functions.
@@ -118,6 +121,7 @@ adjacent factor boundaries.
 lexer/
   lexer.h / lexer.cxx            Lexer pipeline and implicit multiplication
   token.h / token.cxx            Token model, token table, scanning
+  lexical_colors.h / .cxx        Token-type color database for syntax coloring
   default_tokens_table.h         Default keyword/operator/type definitions
   exports.h                      Export/compiler compatibility definitions
 
