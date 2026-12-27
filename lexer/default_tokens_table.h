@@ -1,4 +1,4 @@
-// Unused since 2026-10-28
+// Default token table entries, used by token_table::assign()
 ///@see token.cxx
         {.t=type::keyword_t,.s=type::keyword_t|type::type_t,.m=mnemonic::kw_void,.text="void",.op=operator_order::identifier,.src={},.bits={.v=0,.s=0,.m=0,.u=0},.name="void"},
         {.t=type::keyword_t,.s=type::keyword_t|type::type_t,.m=mnemonic::kw_null,.text="null",.op=operator_order::identifier,.src={},.bits={.v=1,.s=0,.m=0,.u=0},.name="null"},
