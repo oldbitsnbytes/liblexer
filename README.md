@@ -199,9 +199,36 @@ const playground::suite lexer_suite{"lexer", {
 }};
 ```
 
-The playground currently includes a lexer test case that lexes
-`a = 42; b = (4ac);` and writes the resulting token dump through the `libsl`
-logger; additional suites can be registered as work progresses.
+The playground currently includes lexer test cases that lex
+`a = 42; b = (4ac);`, write the resulting token dump through the `libsl`
+logger, and verify the lexical color database; additional suites can be
+registered as work progresses.
+
+---
+
+## Tests Output
+
+Latest playground run:
+
+```text
+[ PASS ] lexer :: lex a = 42; b = (4ac);
+[ PASS ] lexer :: lexical color db maps token types
+```
+
+Colored lexical output for `a = 42; b = (4ac);` (rendered from
+`lexical_color_db::paint()` colors; the logger also writes the ANSI-escaped
+form to `playground_logs.log`):
+
+<pre style="background-color:#1c1c1c; padding:0.75em; border-radius:4px;"><span style="color:#ffffff">a</span><span style="color:#ff5faf">=</span><span style="color:#ffaf00">42</span><span style="color:#b2b2b2">;</span><span style="color:#ffffff">b</span><span style="color:#ff5faf">=</span><span style="color:#d7ff00">(</span><span style="color:#ffaf00">4</span><span style="color:#ff5f00">*</span><span style="color:#ffffff">a</span><span style="color:#ff5f00">*</span><span style="color:#ffffff">c</span><span style="color:#d7ff00">)</span><span style="color:#b2b2b2">;</span></pre>
+
+Color legend:
+
+- identifiers: `White` (`#ffffff`)
+- assignments: `HotPink` (`#ff5faf`)
+- numbers: `Orange1` (`#ffaf00`)
+- operators: `OrangeRed1` (`#ff5f00`)
+- pairs: `Yellow2` (`#d7ff00`)
+- punctuation: `Grey70` (`#b2b2b2`)
 
 ---
 

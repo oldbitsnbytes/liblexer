@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   producing ANSI-colored token text.
 - Playground test `lexical color db maps token types` verifying the color
   mapping.
+- Colored lexical rendering of the test input emitted to the `libsl` log via
+  `lexical_color_db::paint()`.
+- `README.md` `Tests Output` section showing the latest test run status,
+  HTML-colored lexical output, and color legend.
 - `playground` homegrown test framework: `test_case`, `suite`, `check`
   assertions (`equal`, `not_equal`, `is_true`, `is_false`, `fail`) and
   `playground::run()`, built on `sl::string`, `rem::code` and `sl::log`.
@@ -49,11 +53,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Latest tests output:
 
 ```text
-[main thread] log::file::open :[18:50:57.343]
-  [18:50:57.346] File: playground.cxx| Line #140| Function: playground::run()
+[main thread] log::file::open :[18:55:40.680]
+  [18:55:40.683] File: playground.cxx| Line #147| Function: playground::run()
   Started playground test session.
   test: lexer :: lex a = 42; b = (4ac);
-    [18:50:57.346] File: playground.cxx| Line #157| Function: playground::run()
+    [18:55:40.683] File: playground.cxx| Line #164| Function: playground::run()
     lexer :: lex a = 42; b = (4ac);
     [Info] file: token.cxx           Line #62   ⨍:sl::lang::token_table::assign()
      Assign default tokens reference table in heap:
@@ -61,149 +65,149 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     <✓ Done>
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.346] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.683] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
       
-        [18:50:57.346] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.683] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
-      [18:50:57.346] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.683] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.346] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.683] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
         
-        [18:50:57.346] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.683] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
-      [18:50:57.346] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.683] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.346] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.683] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
           
-        [18:50:57.346] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.683] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
       [Debug] sync'ing
-      [18:50:57.346] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.683] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.346] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.683] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
             
-        [18:50:57.346] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.683] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
-      [18:50:57.346] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.683] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.346] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.683] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
               
-        [18:50:57.346] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.683] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
-      [18:50:57.346] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.683] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.346] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.683] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
                 
-        [18:50:57.346] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.683] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
-      [18:50:57.346] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.683] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.346] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.684] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
                   
-        [18:50:57.346] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.684] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
-      [18:50:57.346] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.684] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.346] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.684] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
                    
-        [18:50:57.347] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.684] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
       [Debug] sync'ing
-      [18:50:57.347] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.684] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.347] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.684] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
                     
-        [18:50:57.347] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.684] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
-      [18:50:57.347] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.684] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.347] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.684] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
                      
-        [18:50:57.347] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.684] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
-      [18:50:57.347] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.684] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.347] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.684] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
                       
-        [18:50:57.347] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.684] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
-      [18:50:57.347] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.684] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     scanning at:
     a = 42; b = (4ac);
-      [18:50:57.347] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
+      [18:55:40.684] File: scanner.cxx| Line #142| Function: sl::lang::scanner::scan_num_expr()
       testing log::scope:
       [Debug] scanning numeric expression
       [Debug] state:
       a = 42; b = (4ac);
                        
-        [18:50:57.347] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
+        [18:55:40.684] File: scanner.cxx| Line #629| Function: sl::lang::scanner::numbers::operator()
         Performing scan :
-      [18:50:57.347] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
+      [18:55:40.684] File: scanner.cxx| Line #391| Function: sl::lang::scanner::step(std::size_t)
       stepping
     file: lexer.cxx           Line #87   ⨍:sl::lang::lexer::debug_dump()
     Here the tokens:
@@ -223,12 +227,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     [right-parenthesis             ](  1,17 )  ")" [closing pair] {operator|binary operator|closing pair}
     [semicolon punctuation         ](  1,18 )  ";" [punctuation] {punctuation}
     ---------------------------------------------------------------------------------
+    Lexical coloring:
+    a=42;b=(4*a*c);
   test: lexer :: lexical color db maps token types
-    [18:50:57.347] File: playground.cxx| Line #157| Function: playground::run()
+    [18:55:40.684] File: playground.cxx| Line #164| Function: playground::run()
     lexer :: lexical color db maps token types
   2/2 tests passed.
   [Info] <✓ Done>
-log::file::close filesystem @18:50:57.843 : [🌟 Success ].
+log::file::close filesystem @18:55:41.180 : [🌟 Success ].
 ```
 
 ## [0.1.0] - 2026-12-18

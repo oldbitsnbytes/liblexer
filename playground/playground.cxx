@@ -73,6 +73,13 @@ const suite lexer_suite{"lexer", {
         const auto result = lexer.lcc();
         const auto dumped = lexer.debug_dump();
 
+        sl::string colored;
+        for (const auto& token : tokens) {
+            colored << sl::lang::lexical_color_db::paint(token);
+        }
+        log::write << "Lexical coloring:" << log::eol;
+        log::write << *colored << log::eol;
+
         check::equal(result, rem::Ready);
         check::equal(dumped, rem::Ready);
         check::equal(tokens.size(), std::size_t{14});
