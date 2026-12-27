@@ -215,11 +215,11 @@ Latest playground run:
 [ PASS ] lexer :: lexical color db maps token types
 ```
 
-Colored lexical output for `a = 42; b = (4ac);` (rendered from
+Colored lexical output for `a = 42; b = (4ac);` (rendered with the
 `lexical_color_db::paint()` colors; the logger also writes the ANSI-escaped
 form to `playground_logs.log`):
 
-<pre style="background-color:#1c1c1c; padding:0.75em; border-radius:4px;"><span style="color:#ffffff">a</span><span style="color:#ff5faf">=</span><span style="color:#ffaf00">42</span><span style="color:#b2b2b2">;</span><span style="color:#ffffff">b</span><span style="color:#ff5faf">=</span><span style="color:#d7ff00">(</span><span style="color:#ffaf00">4</span><span style="color:#ff5f00">*</span><span style="color:#ffffff">a</span><span style="color:#ff5f00">*</span><span style="color:#ffffff">c</span><span style="color:#d7ff00">)</span><span style="color:#b2b2b2">;</span></pre>
+![Colored lexical output: a=42;b=(4*a*c);](docs/lexical_colors.svg)
 
 Color legend:
 
