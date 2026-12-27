@@ -32,6 +32,11 @@ components through `<sl/...>` rather than maintaining duplicate definitions.
 - **Table-driven matching** for keywords, types, operators, and punctuation.
 - **Longest-prefix token matching** with word-boundary checks for word-like
   tokens.
+- **Ambiguous operator lexemes are intentionally left unresolved by the
+  lexer**: duplicate entries sharing a text (e.g. `+`, `-`, `*`, `!`, `` ` ``)
+  keep their distinct prefix/binary/postfix definitions in the token table;
+  resolving their role is the responsibility of the parser / AST construction
+  phase, not the lexer.
 - **Numeric literal scanning** through `libsl`:
   - hexadecimal (`0x...`) first
   - binary (`0b...`) second
@@ -279,8 +284,6 @@ Implemented:
 
 Still planned or incomplete:
 
-- context-sensitive disambiguation for duplicate operator entries such as
-  `!`, `*`, `+`, `-`, and `` ` `` (prefix vs postfix/binary)
 - further lexer configuration/copy-move hardening
 - build-system cleanup and warning/sanitizer configurations
 

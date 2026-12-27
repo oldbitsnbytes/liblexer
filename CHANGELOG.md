@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Documented that ambiguous operator lexemes (`+`, `-`, `*`, `!`, `` ` ``)
+  are intentionally not disambiguated by the lexer: the duplicate
+  prefix/binary/postfix entries stay in the token table, and role resolution
+  belongs to the parser / AST construction phase.
 - Added the missing `type::assign_t` flag to the plain `=` assignment
   token in `default_tokens_table.h`.
 - Reworked `playground` around the new natural-C++ test framework; test
