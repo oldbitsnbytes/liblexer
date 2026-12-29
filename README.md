@@ -1,7 +1,7 @@
 # liblexer
 
 A small C++23 lexical analysis library that turns source text into a stream of
-typed tokens. It is the lexer foundation for the XIO rewrite, intentionally
+typed tokens. It is the lexer foundation for the future interpreter, intentionally
 kept separate from parsing, AST construction, and execution.
 
 **Author:** Serge Lussier (oldbitsnbytes)
@@ -16,7 +16,7 @@ kept separate from parsing, AST construction, and execution.
   locations, numeric literals, identifiers, keywords/types, operators,
   punctuation, and virtual/implicit multiplication tokens.
 - **Out of scope:** parser, AST, evaluator, interpreter, and runtime execution.
-  Those belong to a separate XIO-style project that will consume the token
+  Those belong to a separate interpreter-style project that will consume the token
   stream produced here.
 
 The shared scanner, component types, logging, string utilities, and object
