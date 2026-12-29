@@ -289,6 +289,84 @@ Still planned or incomplete:
 
 ---
 
+## TODO — Known Issues and Showstoppers
+
+Audit notes from code review (not yet fixed):
+
+### Showstoppers
+
+- **Uncaught exceptions in numeric scanning**: `scanner::numbers` uses
+  `std::stoi` for hexadecimal, binary and octal literals. Large literals
+  (e.g. `0x80000000`) throw `std::out_of_range`, and identifiers such as
+  `b1`/`B2` throw `std::invalid_argument` because `scan_base2()` treats the
+  `b`/`B` prefix as part of the buffer passed to `std::stoi`. Neither
+  `token_table::scan()` nor `lexer::lcc()` catches these exceptions.
+- **Out-of-bounds reads / undefined behavior on `std::string_view`**:
+  - `scanner::scan_identifier()` loops with `while (cc <= end)` and reads
+    `*cc` at `end`; over a non-terminated view it can include a character
+    beyond the view.
+  - Numeric scanners read `*a` after `a` reaches `end`
+    (`std::toupper(*a)`, `isdigit(*a)`, `*a == '\''`, etc.).
+  - `scanner::skip_ws()` and `scanner::sync()` dereference `*cc` after
+    incrementing past a trailing `\n`/`\r`.
+  - `scanner::mark()` returns `{line.data(), ...}`, converting a
+    non-null-terminated pointer to `std::string`; `lexer::lcc()` calls it on
+    every token. It also logs the rest of the source instead of only the
+    current line.
+  - `<cctype>` functions receive possibly-negative `char` values (UB on
+    non-ASCII/invalid bytes).
+  - `token_t::mark()` is broken in the same way (currently unused), and
+    `scanner::scan_literal()` has similar end-pointer issues (not wired into
+    the lexer).
+- **Silent truncation in `lexer::lcc()`**: when `token_table::scan()` returns
+  an invalid token (unknown character such as `~`, malformed number such as
+  `1.2.3`, valid UTF-8 symbol absent from the table), the scanner does not
+  progress; `lcc()` breaks and returns `rem::Ready`. The rest of the source
+  is silently dropped with no error token or failure code.
+- **Incomplete configuration**: `lcc()` does not check `data.tokens` for
+  null; `reset()` then dereferences it via `data.tokens->clear()`.
+  `tokens()`, `dup_tokens()` and `debug_dump()` also dereference it without
+  checks. A non-null table whose `assign()` was never called silently yields
+  an empty successful result.
+- **Numeric scanner captures language operators**: because
+  `scan_num_expr()` runs before token-table matching, `@7` and `&7` are
+  scanned as octal literals (`scan_base8()` accepts prefixes `ooq@&`) and
+  `$FF` as a hexadecimal literal (`scan_base16()` accepts `$`), instead of
+  operator tokens followed by operands. The `0x`/`0X` table entries are also
+  unreachable since numeric scanning consumes them first.
+- **Wrong numeric type in `scale_value()`**: the range `32768..65565`
+  (`65565` is a typo for `65535`) is assigned `i16_t` instead of `u16_t`
+  (e.g. `40000` and `65536` are both typed `i16_t`).
+- **Lexer reuse keeps source positions**: `lexer::reset()` assigns
+  `_scanner = data.src`, but `scanner::operator=` does not reset
+  `location_data.line`/`column`; the first token of a subsequent `lcc()`
+  inherits the previous run's line/column.
+
+### Secondary issues / follow-ups
+
+- **Implicit multiplication**: `apply_if_factor_expr()` is only called for
+  `type::id_t` tokens; `2π`, `2(3)` and `(a)(b)` do not produce virtual `*`.
+  Every identifier adjacent to a factor is split into single characters, so
+  `4foo` becomes `4 * f * o * o`.
+- **Duplicate operators**: the first matching table entry wins, so prefix
+  entries for `+`, `-`, `*`, `!`, `` ` `` are unreachable and the emitted
+  token metadata (`t`/`s`/`op`/`m`) does not distinguish prefix from
+  binary/postfix forms.
+- **Performance / logging**: `scan_num_expr()` is invoked for every token and
+  logs via `numbers`/`mark()`; `sync()` rescans from `begin` on every `step()`,
+  producing O(N²) work and very large logs.
+- **Token lifetimes**: `token_t::text` and `numbers::segment` are views into
+  the source; `config().src` is non-owning and `dup_tokens()` does not
+  deep-copy text.
+- **`scanner::numbers` copy constructor**: `Real` (and `data`) are not copied.
+- **Playground test robustness**: the lexer test accesses `tokens[1]` after
+  checking the expected size without guarding the access, so a regression
+  can crash the test runner instead of reporting a clean failure.
+- **CMake version requirements**: `3.40` / `4.0` minimum versions are very
+  high and may prevent configuration on older toolchains.
+
+---
+
 ## Changelog and Related Projects
 
 - Changelog: [CHANGELOG.md](CHANGELOG.md)

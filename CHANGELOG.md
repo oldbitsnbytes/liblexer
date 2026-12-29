@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Reformulated `README.md` project scope wording to remove stale references
   to an unrelated prior project.
+- Added a `TODO — Known Issues and Showstoppers` section to `README.md`
+  recording the results of the code audit.
 - Documented that ambiguous operator lexemes (`+`, `-`, `*`, `!`, `` ` ``)
   are intentionally not disambiguated by the lexer: the duplicate
   prefix/binary/postfix entries stay in the token table, and role resolution
