@@ -297,9 +297,11 @@ Audit notes from code review (not yet fixed):
 
 - **Uncaught exceptions in numeric scanning**: `scanner::numbers` uses
   `std::stoi` for hexadecimal, binary and octal literals. Large literals
-  (e.g. `0x80000000`) throw `std::out_of_range`, and identifiers such as
-  `b1`/`B2` throw `std::invalid_argument` because `scan_base2()` treats the
-  `b`/`B` prefix as part of the buffer passed to `std::stoi`. Neither
+  (e.g. `0x80000000`) throw `std::out_of_range`, and identifiers whose
+  `b`/`B` prefix is followed only by binary digits (e.g. `b1`, `B10`,
+  `b101`) throw `std::invalid_argument` because `scan_base2()` includes the
+  `b`/`B` prefix in the buffer passed to `std::stoi` (`b2`/`B2` are rejected
+  by the base-2 digit check and lex as identifiers). Neither
   `token_table::scan()` nor `lexer::lcc()` catches these exceptions.
 - **Out-of-bounds reads / undefined behavior on `std::string_view`**:
   - `scanner::scan_identifier()` loops with `while (cc <= end)` and reads
