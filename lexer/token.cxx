@@ -81,7 +81,8 @@ token_t token_table::scan(lang::scanner& _scan)
         return {};
     }
 
-    if (auto [R, N] = _scan.scan_num_expr(); !!R) {
+    const auto [R, N] = _scan.scan_num_expr();
+    if (R == rem::Ready) {
         token_t token;
         token.t = type::number_t;
         token.s = type::number_t | type::const_t | N.value_type | type::leaf_t;
@@ -95,6 +96,11 @@ token_t token_table::scan(lang::scanner& _scan)
         token.num = std::make_shared<scanner::numbers>(N);
         token.name = component::mnemonic_name(mnemonic::op_operand);
         return token;
+    }
+    if (R != rem::Rejected) {
+        log::error << rem::this_location() << log::eol;
+        log::write << "numeric literal scan failed: " << R << log::eol;
+        return {};
     }
 
     if (auto [R, symbol] = _scan.scan_utf8_symbol(); !!R) {

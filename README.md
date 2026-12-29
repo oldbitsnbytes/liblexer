@@ -275,7 +275,8 @@ Implemented:
 - homegrown `playground` test framework built on `libsl`
 - token model and reference table
 - longest-prefix operator/keyword matching with word boundaries
-- numeric literal priority through `libsl`
+- numeric literal priority through `libsl`, with non-throwing
+  `std::from_chars` parsing for binary, octal and hexadecimal bases
 - square root prefix operator and binary radical operator
 - single UTF-8 symbol recognition
 - implicit multiplication virtual tokens
@@ -295,20 +296,12 @@ Audit notes from code review (not yet fixed):
 
 ### Showstoppers
 
-- **Uncaught exceptions in numeric scanning**: `scanner::numbers` uses
-  `std::stoi` for hexadecimal, binary and octal literals. Large literals
-  (e.g. `0x80000000`) throw `std::out_of_range`, and identifiers whose
-  `b`/`B` prefix is followed only by binary digits (e.g. `b1`, `B10`,
-  `b101`) throw `std::invalid_argument` because `scan_base2()` includes the
-  `b`/`B` prefix in the buffer passed to `std::stoi` (`b2`/`B2` are rejected
-  by the base-2 digit check and lex as identifiers). Neither
-  `token_table::scan()` nor `lexer::lcc()` catches these exceptions.
 - **Out-of-bounds reads / undefined behavior on `std::string_view`**:
   - `scanner::scan_identifier()` loops with `while (cc <= end)` and reads
     `*cc` at `end`; over a non-terminated view it can include a character
     beyond the view.
-  - Numeric scanners read `*a` after `a` reaches `end`
-    (`std::toupper(*a)`, `isdigit(*a)`, `*a == '\''`, etc.).
+  - Numeric scanners read `*a` after `a` reaches `end` (`scan_base10()`
+    still does; `scan_base2/8/16()` now have bounds guards).
   - `scanner::skip_ws()` and `scanner::sync()` dereference `*cc` after
     incrementing past a trailing `\n`/`\r`.
   - `scanner::mark()` returns `{line.data(), ...}`, converting a
@@ -321,10 +314,11 @@ Audit notes from code review (not yet fixed):
     `scanner::scan_literal()` has similar end-pointer issues (not wired into
     the lexer).
 - **Silent truncation in `lexer::lcc()`**: when `token_table::scan()` returns
-  an invalid token (unknown character such as `~`, malformed number such as
-  `1.2.3`, valid UTF-8 symbol absent from the table), the scanner does not
-  progress; `lcc()` breaks and returns `rem::Ready`. The rest of the source
-  is silently dropped with no error token or failure code.
+  an invalid token (unknown character such as `~`, malformed base-10 number
+  such as `1.2.3`, numeric overflow beyond `uint64_t` in base 2/8/16 after
+  logging the error, valid UTF-8 symbol absent from the table), the scanner
+  does not progress; `lcc()` breaks and returns `rem::Ready`. The rest of the
+  source is silently dropped with no error token or failure code.
 - **Incomplete configuration**: `lcc()` does not check `data.tokens` for
   null; `reset()` then dereferences it via `data.tokens->clear()`.
   `tokens()`, `dup_tokens()` and `debug_dump()` also dereference it without

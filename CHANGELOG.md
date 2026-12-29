@@ -35,6 +35,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated `libsl` submodule to parse binary, octal and hexadecimal numeric
+  literals with non-throwing `std::from_chars` instead of `std::stoi`,
+  propagating `rem::Invalid`/`rem::Overflow` errors; base-10 scanning is
+  unchanged.
+- `token_table::scan()` now logs hard numeric scan errors and rejects the
+  token instead of falling back to table/identifier matching.
+- Updated `README.md` TODO to reflect the resolved numeric exception issue.
 - Reformulated `README.md` project scope wording to remove stale references
   to an unrelated prior project.
 - Added a `TODO — Known Issues and Showstoppers` section to `README.md`
